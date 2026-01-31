@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🌿 Chatbot 💜</title>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+<style>
+body {
+    font-family: 'Quicksand', sans-serif;
+    background: linear-gradient(135deg, #d9c2ff, #f3e5ff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+}
+.chat-container {
+    background: #f9f0ff;
+    width: 420px;
+    max-width: 95%;
+    height: 620px;
+    max-height: 95%;
+    border-radius: 25px;
+    box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 3px solid #b19cd9;
+}
+.chat-header {
+    background: #9b59b6;
+    color: white;
+    padding: 18px;
+    text-align: center;
+    font-size: 20px;
+    font-family: 'Comic Neue', cursive;
+    font-weight: 700;
+    letter-spacing: 1px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+}
+#chat-box {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    background: #f5e6ff;
+    scrollbar-width: thin;
+}
+#chat-box::-webkit-scrollbar {
+    width: 6px;
+}
+#chat-box::-webkit-scrollbar-thumb {
+    background-color: #9b59b6;
+    border-radius: 3px;
+}
+.message {
+    max-width: 75%;
+    padding: 12px 16px;
+    margin: 10px 0;
+    border-radius: 25px;
+    animation: fadeIn 0.4s ease-in;
+    line-height: 1.5;
+    font-size: 15px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+.user {
+    background: #d7bde2;
+    align-self: flex-end;
+    border-bottom-right-radius: 5px;
+}
+.bot {
+    background: #c39bd3;
+    align-self: flex-start;
+    border-bottom-left-radius: 5px;
+}
+.input-area {
+    display: flex;
+    padding: 12px;
+    border-top: 1px solid #b19cd9;
+    background: #f9f0ff;
+}
+input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 25px;
+    border: 2px solid #b19cd9;
+    outline: none;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 14px;
+}
+input:focus {
+    border-color: #9b59b6;
+    box-shadow: 0 0 5px #9b59b6;
+}
+button {
+    margin-left: 8px;
+    padding: 12px 18px;
+    border-radius: 50%;
+    border: none;
+    background: #9b59b6;
+    color: white;
+    cursor: pointer;
+    font-size: 18px;
+    transition: 0.2s;
+}
+button:hover {
+    background: #8e44ad;
+    transform: scale(1.1);
+}
+.quick-buttons {
+    display: flex;
+    justify-content: space-around;
+    padding: 10px;
+    background: #e6ccff;
+}
+.quick-buttons button {
+    border-radius: 20px;
+    padding: 8px 16px;
+    font-size: 13px;
+    background: #b19cd9;
+    border: none;
+    color: white;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.quick-buttons button:hover {
+    background: #9b59b6;
+    transform: scale(1.05);
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 500px) {
+    .chat-container {
+        width: 95%;
+        height: 90%;
+    }
+}
+</style>
+</head>
+<body>
+<div class="chat-container">
+    <div class="chat-header">🌿Chatbot 💜</div>
+    <div class="quick-buttons">
+        <button onclick="quick('study')">📘 Study</button>
+        <button onclick="quick('good')">🤍 Good Deed</button>
+        <button onclick="quick('calm')">😌 Calm Me</button>
+    </div>
+    <div id="chat-box"></div>
+    <div class="input-area">
+        <input id="user-input" placeholder="Type a message…" />
+        <button onclick="sendMessage()">➤</button>
+    </div>
+</div>
+
+<script>
+// Conversation memory
+const conversationMemory = [];
+
+// Responses database ~200+ phrases
+const responses = {
+    hi:["Hi! How can I assist you?","Hello! 😊 Ready to chat?","Hey there! 🌸","Hi! What’s up?","Hello! 🤍"],
+    bye:["Fee amanillah, take care","Goodbye! 🌿 Stay happy","See you soon! 🤍","Bye! Keep smiling 😊","Take care, Allah bless you 🌸"],
+    salam:["Wa Alaikum Assalam 🌸 May peace be with you.","Wa Alaikum Assalam 🤍","Peace be with you 🌿","Assalamu Alaikum! 🌸","May Allah bless your day 🤍"],
+    happy:["That’s wonderful 🌟 I’m happy for you!","Alhamdulillah! May your joy increase 🤍","Keep smiling 😊","I’m glad you feel happy! 🌿","Yay! That’s amazing 🌸","Joy is contagious 🌿","Smile often 😊","Celebrate small wins 🌸","Happiness is everywhere 🌿","Stay cheerful! 🤍"],
+    sad:["I’m here for you 🤍 You are not alone.","Take a deep breath, it’s okay to feel sad.","This feeling will pass 🌱","Remember, Allah is always with you.","Everything will be okay 🌸","It’s okay to cry 🌿","Talk to someone you trust 🤍","Sadness is temporary 🌸","Sending virtual hugs 🌿","You are stronger than you think 🤍"],
+    worry:["Slow your breathing 😌 You are safe.","Worries don’t last forever.","Put your trust in Allah 🌿","Take one step at a time, you’ve got this!","Don’t stress too much 🌸","Focus on solutions 🌿","Talk it out 🤍","Release what you can’t control 🌸","Keep your mind calm 🌿","Stay positive 🤍"],
+    exam:["Tomorrow is your exam? Start with Bismillah 🌿","Don’t cram too much, rest and trust Allah 🤍","Believe in your efforts!","Stay calm and focus 🌸","Remember, preparation is key 🌿","Revise important points 📘","Eat well before exam 🌸","Sleep early tonight 🌙","Confidence is your power 🌿","You got this! 🤍"],
+    headache:["Maybe take some rest and drink water 💧","Try closing your eyes for a few minutes.","A short nap might help 🌿","Relax, your brain works better after a break.","Take deep breaths 🌸","Stretch your neck 🌿","Massage your temples 🤍","Avoid screens for a while 🌸","Sit calmly 🌿","Drink warm water 🌸"],
+    tired:["You’ve worked hard. Take a short break 🌙","Rest is productive.","Sleep helps your brain stay sharp! 🌿","Recharge for a while 🌸","A quick nap helps a lot 🌙","Take a deep breath 🤍","Listen to soft music 🌸","Do light stretching 🌿","Drink water to refresh 🌸","Relax and unwind 🌙"],
+    sleep:["Good sleep is very important 🌙","Try to sleep early tonight 🌸","A calm mind sleeps better.","Sweet dreams 🌸","Sleep well and refresh 🌙","Avoid screens before bed 🌸","Relax your mind 🌿","Meditate before sleep 🌙","Dream happy dreams 🌸","Rest well tonight 🌿"],
+    eat:["Don’t forget to eat healthy 🌿","Food gives energy, so take care of yourself","Balanced meals help you focus!","Eat something nutritious 🌸","Snack a little to stay strong 🌿","Drink enough water 🌸","Eat fruits and vegetables 🌿","Enjoy your meals 🤍","Don’t skip breakfast 🌸","Healthy eating = happy brain 🌿"],
+    study:["Focus on one task at a time 📘","Pomodoro method: 25 min study, 5 min break 🌿","Small effort daily brings big results!","Take notes as you go 🌸","Review important points 🌿","Eliminate distractions 🌸","Set clear goals 🌿","Stay consistent 🤍","Reward yourself after study 🌸","Plan your study session 🌿"],
+    good:["Smile – it is a charity 😊","Help someone today.","Speak gently to others.","Be honest in small things.","Do a kind act 🌸","Say a good word 🤍","Share your knowledge 🌿","Compliment someone 🌸","Assist a friend in need 🌿","Spread positivity 🌸"],
+    calm:["Take slow deep breaths 🌿","Everything does not need to be perfect.","Stress passes. You are doing your best","Trust Allah and stay calm","Relax, you are safe 🌸","Meditate for 5 min 🌿","Listen to soft music 🤍","Go for a short walk 🌸","Focus on what you can control 🌿","Visualize happy thoughts 🌸"],
+    jazakallahu:["Wa iyyakum 🤍","Ameen, may Allah bless you 🌿","Alhamdulillah 🌸","Jazakallahu khair 🌿","Thanks! 😊","BarakAllahu feek 🌸","May Allah reward you 🌿","Grateful 🤍","Thank you so much 🌸","Allah bless you 🌿"],
+    pray:["Remember prayer time 🌙","Don’t miss Fajr 🌿","Zuhr is important 🌸","Make Duas often 🌿","Asr, Maghrib, Isha on time 🌙","Pray with focus 🌸","Dua is powerful 🌿","Thank Allah daily 🤍","Connect with Allah 🌸","Blessings through prayer 🌿"],
+    focus:["Focus and concentrate 🌿","Avoid distractions 🌸","Set your priorities 🌿","Study smart 🤍","Break big tasks 🌸","Use a timer 🌿","Write a checklist 🤍","Plan your day 🌸","Stay determined 🌿","Finish what you start 🤍"],
+    game:["Take a break and play 🎮","Enjoy gaming 🌿","Balance fun and study 🌸","Try new games 🌿","Play with friends 🤍","Have fun outdoors 🌸","Gaming is good in moderation 🌿","Relax with a fun activity 🌸","Challenge yourself in game 🤍","Share gaming tips 🌿"],
+    basic:["Hello! How’s your day? 🌿","Hi there! 😊","It’s nice to chat with you 🌸","Hey! Did anything interesting happen?","Hello! Want to talk about hobbies?","Hi! Take a short break 🌿","Hey! What’s your favorite activity?","Hello! I’m here to listen 🤍","Do you want some focus tips? 🌸","Just checking in, how’s your mood today?","Let’s make today awesome 🌿","Keep spirits high 🌸","Take a deep breath 🌿","Smile! Life is beautiful 🌸","Stay positive 🤍","Talk to me about your day 🌿","How are you feeling now? 🌸","Need advice on anything? 🤍","Anything exciting today? 🌿","Tell me something good 🌸"]
+};
+
+// Quick buttons
+function quick(type){ 
+    if(type==='study') respondRandom(responses.study); 
+    if(type==='good') respondRandom(responses.good); 
+    if(type==='calm') respondRandom(responses.calm); 
+}
+
+// Send message
+function sendMessage(){
+    const input=document.getElementById("user-input");
+    if(!input.value.trim()) return;
+    const userText=input.value;
+    addMsg(userText,"user");
+    conversationMemory.push({type:"user",text:userText});
+    input.value="";
+    setTimeout(()=>{ smartReply(userText.toLowerCase()); },400);
+}
+
+// Smart reply
+function smartReply(text){
+    let replyList=responses.default;
+    const keywords={
+        hi:["hi","hello","hey"],bye:["bye"],salam:["salam","assalamu"],
+        happy:["happy","good","excited","joy","glad","cheerful","smile"],
+        sad:["sad","down","cry","unhappy","lonely","upset","bored"],worry:["worried","stress","anxious","nervous","tension","overthink"],
+        exam:["exam","test","quiz","midterm","final","revision","study time","exam tomorrow"],
+        headache:["headache","head hurts","migraine","pain","dizzy"],
+        tired:["tired","sleepy","exhausted","fatigue","sleepyhead"],sleep:["sleep","nap","rest","bed","dream"],
+        eat:["hungry","eat","food","meal","breakfast","lunch","dinner","snack","drink"],jazakallahu:["jazakallahu","jazakallah","thank you","thanks"],
+        pray:["fajr","zuhr","asr","maghrib","isha","prayer","dua","salat"],halal:["halal","haram","permissible","forbidden","clean"],
+        focus:["focus","concentrate","attention","study","mindset","productivity"],game:["game","gaming","play","fun","console","video game"]
+    };
+    for(const key in keywords){
+        for(const word of keywords[key]){
+            if(text.includes(word)){ replyList=responses[key]; break; }
+        }
+    }
+    if(conversationMemory.length>2){
+        const lastUser=conversationMemory[conversationMemory.length-2];
+        if(lastUser && lastUser.type==="user" && lastUser.text.includes("study")){
+            replyList.push("Remember to take small breaks while studying 🌿");
+        }
+    }
+    respondRandom(replyList);
+    conversationMemory.push({type:"bot",text:replyList[0]});
+}
+
+// Send random reply
+function respondRandom(list){
+    const message=list[Math.floor(Math.random()*list.length)];
+    addMsg(message,"bot");
+}
+
+// Add message
+function addMsg(text,type){
+    const box=document.getElementById("chat-box");
+    const div=document.createElement("div");
+    div.className="message "+type;
+    div.textContent=text;
+    box.appendChild(div);
+    box.scrollTop=box.scrollHeight;
+}
+</script>
+</body>
+</html>
